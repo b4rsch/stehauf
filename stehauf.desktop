@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=stehauf
+Comment=Steh-Timer: sitzen, aufstehen, gehen
+Exec=stehauf
+Icon=alarm-symbolic
+Terminal=false
+Categories=Utility;

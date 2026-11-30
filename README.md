@@ -1,0 +1,83 @@
+# stehauf
+
+Steh-Timer fürs System-Tray. Eine Runde:
+
+1. **40 min sitzen**, dann klingelt es: *Aufstehen!*
+2. **15 min stehen**, dann klingelt es: *Los, gehen!* (5 Minuten)
+3. **5 min gehen**, dann ist die Runde fertig und der Timer lässt sich neu starten.
+
+Das Tray-Icon zeigt die Restminuten in der Phasenfarbe (blau sitzen, orange stehen,
+grün gehen). Linksklick startet eine neue Runde, wenn keine läuft. Im Rechtsklick-Menü
+gibt es *Start*/*Neu starten*, *Stopp* und *Beenden*.
+
+Meldungen laufen über `notify-send` (mako, dunst, …), der Klingelton über `pw-play`
+bzw. `paplay`.
+
+## Nutzung
+
+```sh
+nix run .                       # Tray-App starten
+stehauf --sit 45 --stand 10     # eigene Phasenlängen (Minuten, Kommazahlen erlaubt)
+stehauf start                   # laufende App (neu) starten lassen
+stehauf stop                    # Runde abbrechen
+stehauf status                  # Status als JSON
+stehauf waybar                  # Status jede Sekunde als JSON für Waybar
+```
+
+Zum Ausprobieren: `nix run . -- --sit 0.1 --stand 0.1 --walk 0.1` (je 6 Sekunden).
+
+## Einbinden per Flake
+
+```nix
+# flake.nix
+inputs.stehauf.url = "git+file:///home/barsch/code/barsch/stehauf"; # oder später die Git-URL
+inputs.stehauf.inputs.nixpkgs.follows = "nixpkgs";
+```
+
+### Home Manager (empfohlen)
+
+Startet stehauf als systemd-User-Service mit der grafischen Session:
+
+```nix
+imports = [ inputs.stehauf.homeManagerModules.default ];
+
+services.stehauf = {
+  enable = true;
+  # sitMinutes = 40;
+  # standMinutes = 15;
+  # walkMinutes = 5;
+};
+```
+
+### Nur das Paket
+
+```nix
+home.packages = [ inputs.stehauf.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+# oder über das Overlay: nixpkgs.overlays = [ inputs.stehauf.overlays.default ]; → pkgs.stehauf
+```
+
+## Waybar
+
+Das Tray-Icon erscheint im `tray`-Modul. Wer den Timer zusätzlich als Text in der Leiste
+will, nimmt ein Custom-Modul (die Tray-App muss laufen):
+
+```jsonc
+"custom/stehauf": {
+  "exec": "stehauf waybar",
+  "return-type": "json",
+  "format": "{}",
+  "on-click": "stehauf start",
+  "on-click-right": "stehauf stop"
+}
+```
+
+CSS-Klassen: `idle`, `sit`, `stand`, `walk`, `done`, `stopped`.
+
+## Entwicklung
+
+```sh
+nix develop
+PYTHONPATH=src python -m pytest
+PYTHONPATH=src python -m stehauf --sit 0.1 --stand 0.1 --walk 0.1
+nix flake check
+```

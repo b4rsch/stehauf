@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stehauf"
+version = "0.1.0"
+description = "Steh-Timer fürs Tray: 40 min sitzen, 15 min stehen, 5 min gehen"
+requires-python = ">=3.11"
+dependencies = ["PyQt6"]
+
+[project.scripts]
+stehauf = "stehauf.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
