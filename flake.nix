@@ -37,12 +37,12 @@
 
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
-          packages = [
-            (pkgs.python3.withPackages (ps: [
-              ps.pyqt6
-              ps.pytest
-            ]))
-            pkgs.libnotify
+          packages = with pkgs; [
+            cargo
+            rustc
+            clippy
+            rustfmt
+            rust-analyzer
           ];
         };
       });

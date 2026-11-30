@@ -10,8 +10,9 @@ Das Tray-Icon zeigt die Restminuten in der Phasenfarbe (blau sitzen, orange steh
 grün gehen). Linksklick startet eine neue Runde, wenn keine läuft. Im Rechtsklick-Menü
 gibt es *Start*/*Neu starten*, *Stopp* und *Beenden*.
 
-Meldungen laufen über `notify-send` (mako, dunst, …), der Klingelton über `pw-play`
-bzw. `paplay`.
+Geschrieben in Rust. Das Tray-Icon läuft über StatusNotifierItem (ksni), Meldungen
+gehen direkt per D-Bus an den Notification-Daemon (mako, dunst, …), der Klingelton
+über `pw-play` bzw. `paplay`.
 
 ## Nutzung
 
@@ -77,7 +78,7 @@ CSS-Klassen: `idle`, `sit`, `stand`, `walk`, `done`, `stopped`.
 
 ```sh
 nix develop
-PYTHONPATH=src python -m pytest
-PYTHONPATH=src python -m stehauf --sit 0.1 --stand 0.1 --walk 0.1
+cargo test
+cargo run -- --sit 0.1 --stand 0.1 --walk 0.1
 nix flake check
 ```

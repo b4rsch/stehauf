@@ -1,64 +1,41 @@
 {
   lib,
-  python3Packages,
-  qt6,
-  libnotify,
+  rustPlatform,
+  makeWrapper,
   pipewire,
   sound-theme-freedesktop,
 }:
 
-python3Packages.buildPythonApplication {
+let
+  cargoToml = lib.importTOML ../Cargo.toml;
+in
+rustPlatform.buildRustPackage {
   pname = "stehauf";
-  version = "0.1.0";
-  pyproject = true;
+  inherit (cargoToml.package) version;
 
   src = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
-      ../pyproject.toml
+      ../Cargo.toml
+      ../Cargo.lock
       ../src
-      ../tests
       ../stehauf.desktop
     ];
   };
 
-  build-system = [ python3Packages.setuptools ];
-  dependencies = [ python3Packages.pyqt6 ];
+  cargoLock.lockFile = ../Cargo.lock;
 
-  nativeBuildInputs = [ qt6.wrapQtAppsHook ];
-  buildInputs = [
-    qt6.qtbase
-    qt6.qtwayland
-  ];
-
-  # Merge Qt's wrapper args into the Python wrapper instead of wrapping twice.
-  dontWrapQtApps = true;
-  preFixup = ''
-    makeWrapperArgs+=("''${qtWrapperArgs[@]}")
-  '';
-
-  makeWrapperArgs = [
-    "--suffix"
-    "PATH"
-    ":"
-    (lib.makeBinPath [
-      libnotify
-      pipewire
-    ])
-    "--set-default"
-    "STEHAUF_SOUND"
-    "${sound-theme-freedesktop}/share/sounds/freedesktop/stereo/bell.oga"
-  ];
+  nativeBuildInputs = [ makeWrapper ];
 
   postInstall = ''
     install -Dm644 stehauf.desktop $out/share/applications/stehauf.desktop
+    wrapProgram $out/bin/stehauf \
+      --suffix PATH : ${lib.makeBinPath [ pipewire ]} \
+      --set-default STEHAUF_SOUND ${sound-theme-freedesktop}/share/sounds/freedesktop/stereo/bell.oga
   '';
 
-  nativeCheckInputs = [ python3Packages.pytestCheckHook ];
-  pythonImportsCheck = [ "stehauf.core" ];
-
   meta = {
-    description = "Steh-Timer fürs Tray: 40 min sitzen, 15 min stehen, 5 min gehen";
+    description = cargoToml.package.description;
     license = lib.licenses.mit;
     platforms = lib.platforms.linux;
     mainProgram = "stehauf";
