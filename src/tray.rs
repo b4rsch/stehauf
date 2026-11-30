@@ -1,7 +1,8 @@
 //! Tray app (StatusNotifierItem, works with the Waybar tray module).
 
 use std::collections::HashMap;
-use std::process::{Command, ExitCode, Stdio};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, ExitCode, Stdio};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -141,22 +142,43 @@ impl Notifier {
     }
 }
 
-fn ring() {
-    let Some(sound) = std::env::var_os("STEHAUF_SOUND") else {
-        return;
-    };
-    for player in ["pw-play", "paplay"] {
-        let spawned = Command::new(player)
-            .arg(&sound)
+/// Sound for the urgent announcements: $STEHAUF_SOUND, else the built-in horn.
+fn sound_path() -> Option<PathBuf> {
+    if let Some(custom) = std::env::var_os("STEHAUF_SOUND") {
+        return Some(custom.into());
+    }
+    runtime::horn_file()
+        .inspect_err(|e| eprintln!("stehauf: Horn-Datei nicht schreibbar: {e}"))
+        .ok()
+}
+
+/// Plays the sound in the background.
+pub fn ring() {
+    if let Some(sound) = sound_path()
+        && let Some(mut child) = spawn_player(&sound)
+    {
+        // Reap in the background so no zombie is left behind.
+        std::thread::spawn(move || child.wait());
+    }
+}
+
+/// Plays the sound and waits until it has finished.
+pub fn ring_blocking() -> bool {
+    sound_path()
+        .and_then(|sound| spawn_player(&sound))
+        .and_then(|mut child| child.wait().ok())
+        .is_some_and(|status| status.success())
+}
+
+fn spawn_player(sound: &Path) -> Option<Child> {
+    ["pw-play", "paplay"].into_iter().find_map(|player| {
+        Command::new(player)
+            .arg(sound)
             .stdout(Stdio::null())
             .stderr(Stdio::null())
-            .spawn();
-        if let Ok(mut child) = spawned {
-            // Reap in the background so no zombie is left behind.
-            std::thread::spawn(move || child.wait());
-            return;
-        }
-    }
+            .spawn()
+            .ok()
+    })
 }
 
 pub fn run(durations: Durations) -> ExitCode {

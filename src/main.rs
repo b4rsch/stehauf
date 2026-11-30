@@ -1,4 +1,5 @@
 mod core;
+mod horn;
 mod icon;
 mod runtime;
 mod tray;
@@ -43,6 +44,8 @@ enum Cmd {
     Status,
     /// Status jede Sekunde als JSON (Waybar custom module)
     Waybar,
+    /// Hornstoß einmal abspielen
+    Horn,
 }
 
 fn positive_minutes(s: &str) -> Result<f64, String> {
@@ -91,5 +94,13 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Cmd::Waybar => watch(),
+        Cmd::Horn => {
+            if tray::ring_blocking() {
+                ExitCode::SUCCESS
+            } else {
+                eprintln!("stehauf: Abspielen fehlgeschlagen (pw-play/paplay vorhanden?)");
+                ExitCode::FAILURE
+            }
+        }
     }
 }

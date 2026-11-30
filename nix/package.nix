@@ -3,7 +3,6 @@
   rustPlatform,
   makeWrapper,
   pipewire,
-  sound-theme-freedesktop,
 }:
 
 let
@@ -30,8 +29,7 @@ rustPlatform.buildRustPackage {
   postInstall = ''
     install -Dm644 stehauf.desktop $out/share/applications/stehauf.desktop
     wrapProgram $out/bin/stehauf \
-      --suffix PATH : ${lib.makeBinPath [ pipewire ]} \
-      --set-default STEHAUF_SOUND ${sound-theme-freedesktop}/share/sounds/freedesktop/stereo/bell.oga
+      --suffix PATH : ${lib.makeBinPath [ pipewire ]}
   '';
 
   meta = {

@@ -48,6 +48,17 @@ pub fn cleanup() {
     let _ = fs::remove_file(status_file());
 }
 
+/// Writes the synthesized horn once and returns its path.
+pub fn horn_file() -> std::io::Result<PathBuf> {
+    let path = runtime_dir().join(format!("horn-{}.wav", env!("CARGO_PKG_VERSION")));
+    if !path.exists() {
+        let tmp = path.with_extension("tmp");
+        fs::write(&tmp, crate::horn::wav())?;
+        fs::rename(&tmp, &path)?;
+    }
+    Ok(path)
+}
+
 /// Waybar custom module payload (return-type: json).
 pub fn waybar_json(status: &Status) -> Value {
     let text = if status.phase.is_running() {

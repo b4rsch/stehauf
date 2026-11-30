@@ -11,8 +11,12 @@ grün gehen). Linksklick startet eine neue Runde, wenn keine läuft. Im Rechtskl
 gibt es *Start*/*Neu starten*, *Stopp* und *Beenden*.
 
 Geschrieben in Rust. Das Tray-Icon läuft über StatusNotifierItem (ksni), Meldungen
-gehen direkt per D-Bus an den Notification-Daemon (mako, dunst, …), der Klingelton
-über `pw-play` bzw. `paplay`.
+gehen direkt per D-Bus an den Notification-Daemon (mako, dunst, …).
+
+Bei *Aufstehen!* und *Los, gehen!* ertönt ein Hornstoß: ein tiefer, langer
+Blechbläserton mit Echo und Hall, den stehauf selbst synthetisiert (keine Aufnahme,
+keine Sounddatei im Repo). Abgespielt wird über `pw-play` bzw. `paplay`. Probehören mit
+`stehauf horn`. Eigenen Sound setzen: `STEHAUF_SOUND=/pfad/zu/datei.wav`.
 
 ## Nutzung
 
@@ -23,6 +27,7 @@ stehauf start                   # laufende App (neu) starten lassen
 stehauf stop                    # Runde abbrechen
 stehauf status                  # Status als JSON
 stehauf waybar                  # Status jede Sekunde als JSON für Waybar
+stehauf horn                    # Hornstoß einmal abspielen
 ```
 
 Zum Ausprobieren: `nix run . -- --sit 0.1 --stand 0.1 --walk 0.1` (je 6 Sekunden).

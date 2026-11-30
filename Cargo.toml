@@ -1,6 +1,6 @@
 [package]
 name = "stehauf"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 description = "Steh-Timer fürs Tray: 40 min sitzen, 15 min stehen, 5 min gehen"
 license = "MIT"
