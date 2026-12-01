@@ -37,6 +37,19 @@ in
       default = 5;
       description = "Minuten gehen, danach ist die Runde fertig.";
     };
+
+    sound = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = "Eigener Sound statt des Hornstoßes (STEHAUF_SOUND).";
+    };
+
+    standIntroSound = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      example = "/home/me/sounds/intro.wav";
+      description = "Eigener Auftakt vor dem Horn beim Aufstehen statt des Mönchsgesangs (STEHAUF_STAND_INTRO).";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -62,6 +75,9 @@ in
           "--walk"
           (toString cfg.walkMinutes)
         ];
+        Environment =
+          lib.optional (cfg.sound != null) "STEHAUF_SOUND=${toString cfg.sound}"
+          ++ lib.optional (cfg.standIntroSound != null) "STEHAUF_STAND_INTRO=${toString cfg.standIntroSound}";
         Restart = "on-failure";
         RestartSec = 3;
       };

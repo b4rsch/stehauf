@@ -14,9 +14,15 @@ Geschrieben in Rust. Das Tray-Icon läuft über StatusNotifierItem (ksni), Meldu
 gehen direkt per D-Bus an den Notification-Daemon (mako, dunst, …).
 
 Bei *Aufstehen!* und *Los, gehen!* ertönt ein Hornstoß: ein tiefer, langer
-Blechbläserton mit Echo und Hall, den stehauf selbst synthetisiert (keine Aufnahme,
-keine Sounddatei im Repo). Abgespielt wird über `pw-play` bzw. `paplay`. Probehören mit
-`stehauf horn`. Eigenen Sound setzen: `STEHAUF_SOUND=/pfad/zu/datei.wav`.
+Blechbläserton mit Echo und Hall. Vor dem Aufsteh-Horn singt außerdem ein kleiner
+Mönchschor eine kurze Phrase im Stil eines gregorianischen Chorals, mit paralleler
+Quinte darunter und Kirchenhall. Beide Klänge synthetisiert stehauf selbst (keine
+Aufnahmen, keine Sounddateien im Repo). Abgespielt wird über `pw-play` bzw. `paplay`.
+
+| Sound | Probehören | Eigene Datei |
+|---|---|---|
+| Hornstoß | `stehauf horn` | `STEHAUF_SOUND=/pfad/datei.wav` |
+| Mönchsgesang (vor dem Aufsteh-Horn) | `stehauf chant` | `STEHAUF_STAND_INTRO=/pfad/datei.wav` |
 
 ## Nutzung
 
@@ -28,6 +34,7 @@ stehauf stop                    # Runde abbrechen
 stehauf status                  # Status als JSON
 stehauf waybar                  # Status jede Sekunde als JSON für Waybar
 stehauf horn                    # Hornstoß einmal abspielen
+stehauf chant                   # Mönchsgesang einmal abspielen
 ```
 
 Zum Ausprobieren: `nix run . -- --sit 0.1 --stand 0.1 --walk 0.1` (je 6 Sekunden).
@@ -52,6 +59,8 @@ services.stehauf = {
   # sitMinutes = 40;
   # standMinutes = 15;
   # walkMinutes = 5;
+  # sound = ./mein-horn.wav;             # statt des Hornstoßes
+  # standIntroSound = ./mein-intro.wav;  # statt des Mönchsgesangs
 };
 ```
 

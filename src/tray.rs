@@ -136,36 +136,58 @@ impl Notifier {
             }
             eprintln!("{}: {}", a.title, a.body);
         }
-        if a.urgent {
-            ring();
+        ring(sounds_for(a.phase));
+    }
+}
+
+/// The sounds that can be played.
+#[derive(Clone, Copy)]
+pub enum Sound {
+    /// Plays before the horn when it is time to stand up.
+    StandIntro,
+    Horn,
+}
+
+impl Sound {
+    /// $STEHAUF_STAND_INTRO / $STEHAUF_SOUND, else the built-in synthesized sound.
+    fn path(self) -> Option<PathBuf> {
+        let (var, name, render): (_, _, fn() -> Vec<u8>) = match self {
+            Sound::StandIntro => ("STEHAUF_STAND_INTRO", "chant", crate::chant::wav),
+            Sound::Horn => ("STEHAUF_SOUND", "horn", crate::horn::wav),
+        };
+        if let Some(custom) = std::env::var_os(var) {
+            return Some(custom.into());
         }
+        runtime::sound_file(name, render)
+            .inspect_err(|e| eprintln!("stehauf: Sounddatei nicht schreibbar: {e}"))
+            .ok()
     }
 }
 
-/// Sound for the urgent announcements: $STEHAUF_SOUND, else the built-in horn.
-fn sound_path() -> Option<PathBuf> {
-    if let Some(custom) = std::env::var_os("STEHAUF_SOUND") {
-        return Some(custom.into());
-    }
-    runtime::horn_file()
-        .inspect_err(|e| eprintln!("stehauf: Horn-Datei nicht schreibbar: {e}"))
-        .ok()
-}
-
-/// Plays the sound in the background.
-pub fn ring() {
-    if let Some(sound) = sound_path()
-        && let Some(mut child) = spawn_player(&sound)
-    {
-        // Reap in the background so no zombie is left behind.
-        std::thread::spawn(move || child.wait());
+fn sounds_for(phase: Phase) -> &'static [Sound] {
+    match phase {
+        Phase::Stand => &[Sound::StandIntro, Sound::Horn],
+        Phase::Walk => &[Sound::Horn],
+        _ => &[],
     }
 }
 
-/// Plays the sound and waits until it has finished.
-pub fn ring_blocking() -> bool {
-    sound_path()
-        .and_then(|sound| spawn_player(&sound))
+/// Plays the sounds one after another in the background.
+fn ring(sounds: &'static [Sound]) {
+    if !sounds.is_empty() {
+        std::thread::spawn(move || {
+            for &sound in sounds {
+                play_blocking(sound);
+            }
+        });
+    }
+}
+
+/// Plays a sound and waits until it has finished.
+pub fn play_blocking(sound: Sound) -> bool {
+    sound
+        .path()
+        .and_then(|path| spawn_player(&path))
         .and_then(|mut child| child.wait().ok())
         .is_some_and(|status| status.success())
 }

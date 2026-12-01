@@ -1,4 +1,6 @@
+mod chant;
 mod core;
+mod dsp;
 mod horn;
 mod icon;
 mod runtime;
@@ -46,6 +48,8 @@ enum Cmd {
     Waybar,
     /// Hornstoß einmal abspielen
     Horn,
+    /// Mönchsgesang (Auftakt zum Aufstehen) einmal abspielen
+    Chant,
 }
 
 fn positive_minutes(s: &str) -> Result<f64, String> {
@@ -72,6 +76,15 @@ fn send(signal: libc::c_int) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+fn play(sound: tray::Sound) -> ExitCode {
+    if tray::play_blocking(sound) {
+        ExitCode::SUCCESS
+    } else {
+        eprintln!("stehauf: Abspielen fehlgeschlagen (pw-play/paplay vorhanden?)");
+        ExitCode::FAILURE
+    }
+}
+
 fn watch() -> ExitCode {
     let mut out = std::io::stdout().lock();
     while writeln!(out, "{}", runtime::read_status())
@@ -94,13 +107,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Cmd::Waybar => watch(),
-        Cmd::Horn => {
-            if tray::ring_blocking() {
-                ExitCode::SUCCESS
-            } else {
-                eprintln!("stehauf: Abspielen fehlgeschlagen (pw-play/paplay vorhanden?)");
-                ExitCode::FAILURE
-            }
-        }
+        Cmd::Horn => play(tray::Sound::Horn),
+        Cmd::Chant => play(tray::Sound::StandIntro),
     }
 }

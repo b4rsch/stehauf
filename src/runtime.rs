@@ -48,12 +48,12 @@ pub fn cleanup() {
     let _ = fs::remove_file(status_file());
 }
 
-/// Writes the synthesized horn once and returns its path.
-pub fn horn_file() -> std::io::Result<PathBuf> {
-    let path = runtime_dir().join(format!("horn-{}.wav", env!("CARGO_PKG_VERSION")));
+/// Writes a synthesized sound once per version and returns its path.
+pub fn sound_file(name: &str, render: fn() -> Vec<u8>) -> std::io::Result<PathBuf> {
+    let path = runtime_dir().join(format!("{name}-{}.wav", env!("CARGO_PKG_VERSION")));
     if !path.exists() {
         let tmp = path.with_extension("tmp");
-        fs::write(&tmp, crate::horn::wav())?;
+        fs::write(&tmp, render())?;
         fs::rename(&tmp, &path)?;
     }
     Ok(path)
